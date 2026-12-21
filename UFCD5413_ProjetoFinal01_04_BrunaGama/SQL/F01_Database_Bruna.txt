@@ -1,0 +1,109 @@
+-- ==============================================
+-- Comandos para a Base de Dados
+-- ----------------------------------------------
+
+-- Apagar a base de dados se existir.
+IF DB_ID('calcas_db') IS NOT NULL
+BEGIN
+   ALTER DATABASE calcas_db
+   SET MULTI_USER WITH ROLLBACK IMMEDIATE;
+   DROP DATABASE calcas_db;
+END;
+GO
+
+-- Criar a base de dados.
+CREATE DATABASE calcas_db;
+GO
+
+-- Listagem das bases de dados para confirmar a existência da base de dado criada.
+SELECT name, database_id, state_desc
+FROM sys.databases
+ORDER BY name;
+GO
+
+-- Selecionar a base de dados.
+USE calcas_db;
+GO
+
+
+-- Confirmar a base de dados selecionada.
+SELECT DB_NAME() AS BaseDeDadosSelecionada;
+GO
+
+
+-- ==============================================
+-- Comandos para a Tabela Calcas
+-- ----------------------------------------------
+
+-- Listagem das tabelas na base de dados selecionada
+SELECT TABLE_SCHEMA, TABLE_NAME
+FROM   INFORMATION_SCHEMA.TABLES
+WHERE  TABLE_TYPE = 'BASE TABLE'
+ORDER BY TABLE_NAME;
+GO
+
+-- Criação da tabela Calcas
+
+CREATE TABLE Calcas
+(
+  CodProduto    INT IDENTITY(1,1) PRIMARY KEY,
+  Designacao    VARCHAR(30) NOT NULL,
+  NumUnidades   INT         NOT NULL,
+  Preco         FLOAT       NOT NULL,
+  Marca         VARCHAR(30) NOT NULL,
+  Tamanho       VARCHAR(5)  NOT NULL,
+  Cor           VARCHAR(20) NOT NULL,
+  Tecido        VARCHAR(20) NOT NULL,
+
+  CONSTRAINT chk_designacao
+     CHECK (LEN(Designacao) BETWEEN 3 AND 30),
+
+  CONSTRAINT chk_num_unidades
+     CHECK  (NumUnidades >= 0),
+
+  CONSTRAINT chk_preco
+     CHECK (Preco >= 0)
+
+);
+GO
+
+
+-- ==============================================
+-- Comandos para a Tabela Utilizador
+-- ----------------------------------------------
+
+-- Criação da tabela Utilizador
+
+CREATE TABLE Utilizador
+(
+  userId        INT IDENTITY(1,1) PRIMARY KEY,
+  priNome       VARCHAR(100) NOT NULL,
+  Apelido       VARCHAR(100) NOT NULL,
+  username      VARCHAR(100) NOT NULL UNIQUE,
+  email         VARCHAR(100) NOT NULL UNIQUE,
+  palavra_passe VARCHAR(255) NOT NULL
+);
+GO
+
+
+-- Listagem das tabelas na base de dados selecionada
+-- Para confirmar a existência das tabelas criadas.
+SELECT TABLE_SCHEMA, TABLE_NAME
+FROM   INFORMATION_SCHEMA.TABLES
+WHERE  TABLE_TYPE = 'BASE TABLE'
+ORDER BY TABLE_NAME;
+GO
+
+-- Apresentação da Estrutura das Tabelas.
+EXEC sp_help 'Calcas';
+GO
+
+EXEC sp_help 'Utilizador';
+GO
+
+-- Verificar a ausência de registos.
+SELECT * FROM Calcas;
+GO
+
+SELECT * FROM Utilizador;
+GO
